@@ -195,7 +195,7 @@ apply_theme_line = apply_theme
 @st.cache_data
 def load_data():
     try:
-        df = pd.read_csv(os.path.join("output", "sales_cleaned.csv"))
+        df = pd.read_csv(os.path.join("..", "Output", "sales_cleaned.csv"))
         df['InvoiceDate'] = pd.to_datetime(df['InvoiceDate'])
         return df
     except Exception:
@@ -204,7 +204,7 @@ def load_data():
 @st.cache_data
 def load_returns():
     try:
-        df = pd.read_csv(os.path.join("output", "returns_cleaned.csv"))
+        df = pd.read_csv(os.path.join("..", "Output", "returns_cleaned.csv"))
         df['InvoiceDate'] = pd.to_datetime(df['InvoiceDate'])
         return df
     except Exception:
@@ -392,35 +392,6 @@ if "Ringkasan" in page:
         apply_theme(fig, 380)
         st.plotly_chart(fig, use_container_width=True)
 
-    st.markdown("---")
-    st.markdown('<div class="section-pill">Proses Cleaning</div>', unsafe_allow_html=True)
-    st.markdown("#### 🧹 Langkah-langkah Data Cleaning")
-    st.caption("Data mentah dari Kaggle harus dibersihkan dulu sebelum bisa dianalisis.")
-
-    for num, title, desc in [
-        ("1","Hapus Baris Kritis yang Kosong",
-         "Baris tanpa InvoiceNo, Quantity, atau UnitPrice langsung dihapus karena tidak berguna untuk analisis apapun."),
-        ("2","Isi Nilai yang Hilang",
-         "Description kosong → 'Unknown Product'. CustomerID kosong → 'GUEST'. Transaksi tetap disimpan karena revenue-nya valid."),
-        ("3","Pisahkan Data Retur",
-         "InvoiceNo berawalan 'C' atau Quantity negatif = retur. Dipisahkan ke file tersendiri agar tidak campur dengan data penjualan."),
-        ("4","Hapus Duplikat & Harga Tidak Valid",
-         "Baris yang 100% sama dihapus. Harga ≤ 0 juga dihapus karena tidak masuk akal secara bisnis."),
-        ("5","Tambah Kolom Analitik",
-         "Ditambahkan: TotalPrice (Qty × Harga), Year, Month, DayOfWeek, YearMonth — untuk analisis tren waktu."),
-    ]:
-        st.markdown(f"""
-        <div class="info-card">
-            <div style="display:flex;align-items:flex-start;gap:14px;">
-                <div class="step-badge">{num}</div>
-                <div>
-                    <div style="font-weight:700;color:#1a1a2e;margin-bottom:6px;font-size:0.95rem;">{title}</div>
-                    <div class="info-card-body">{desc}</div>
-                </div>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
-
 
 # ═══════════════════════════════════════════════════════════════
 # PAGE 2 — ANALISIS PENJUALAN
@@ -527,17 +498,7 @@ elif "Retur" in page:
         with c3: st.metric("💸 Total Refund",     f"£{total_refund:,.0f}")
         with c4: st.metric("📉 Rata-rata Refund", f"£{avg_refund:.2f}")
 
-        st.markdown("""
-        <div class="info-card" style="margin-top:16px;">
-            <div class="info-card-title">💡 Apa itu Retur?</div>
-            <div class="info-card-body">
-                Retur = pelanggan mengembalikan barang. Dalam dataset ini ditandai dengan
-                <span class="tag-red">InvoiceNo berawalan "C"</span> atau
-                <span class="tag-red">Quantity bernilai negatif</span>.
-                Data retur dipisahkan agar analisis revenue tidak terdistorsi.
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+
 
         st.markdown("---")
         col1, col2 = st.columns(2)
@@ -753,16 +714,6 @@ elif "Kualitas" in page:
     </div>
     """, unsafe_allow_html=True)
 
-    st.markdown("""
-    <div class="info-card">
-        <div class="info-card-title">💡 Mengapa Kualitas Data Penting?</div>
-        <div class="info-card-body">
-            Data mentah hampir selalu "kotor" — ada nilai kosong, duplikat, atau angka tidak masuk akal.
-            Jika langsung dianalisis tanpa dibersihkan, hasilnya bisa menyesatkan. Halaman ini membuktikan
-            bahwa data sudah melewati proses cleaning yang benar menggunakan Apache PySpark.
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
 
     null_inv   = sales_df['InvoiceNo'].isna().sum()
     null_price = sales_df['UnitPrice'].isna().sum()
@@ -798,20 +749,7 @@ elif "Kualitas" in page:
         'Terisi (%)':'{:.2f}%','Jumlah Terisi':'{:,}','Jumlah Kosong':'{:,}'
     }), use_container_width=True, hide_index=True)
 
-    st.markdown("---")
-    st.markdown("""
-    <div class="info-card" style="border-left-color:#16a34a;">
-        <div class="info-card-title" style="color:#16a34a;">✅ Ringkasan Hasil Cleaning</div>
-        <div class="info-card-body">
-            <span class="tag tag-green">✓ Tidak ada null di kolom kritis</span>
-            <span class="tag tag-green">✓ Semua harga bernilai positif</span>
-            <span class="tag tag-green">✓ Tidak ada baris duplikat</span>
-            <span class="tag tag-green">✓ Tanggal sudah format Timestamp</span>
-            <span class="tag tag-green">✓ Data retur sudah dipisahkan</span>
-            <span class="tag tag-green">✓ Kolom analitik sudah ditambahkan</span>
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+
 
 
 # ── Footer ────────────────────────────────────────────────────
