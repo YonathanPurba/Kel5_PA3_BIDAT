@@ -1,0 +1,27 @@
+# PySpark Big Data Data Cleaning Project
+# ========================================
+# Install dengan: pip install -r requirements.txt
+
+# Core Data Processing
+pyspark==3.5.1
+pandas==2.2.2
+
+# Jupyter & Notebooks
+jupyter==1.0.0
+jupyterlab==4.2.5
+notebook==7.2.2
+
+# Visualization & Dashboard
+streamlit==1.32.0
+plotly==5.22.0
+
+# Database Connectors
+mysql-connector-python==9.3.0
+pymongo==4.17.0
+PyMySQL==1.1.3
+
+# Utilities
+numpy==1.26.4
+
+# Optional: For data inspection
+openpyxl==3.1.2
